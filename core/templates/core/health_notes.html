@@ -1,0 +1,250 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-pink-50 via-rose-100 to-pink-200 p-6">
+  <div class="bg-white/70 backdrop-blur-md shadow-2xl rounded-3xl p-8 max-w-2xl w-full border border-rose-200 animate-fade-in">
+    <h2 class="text-center text-3xl font-extrabold text-rose-600 mb-8">
+      🌿 Health & Mood Notes 🌿
+    </h2>
+    {% if messages %}
+  <div class="mb-4">
+    {% for message in messages %}
+      <div class="p-3 rounded-lg text-center 
+        {% if message.tags == 'success' %} bg-green-100 text-green-700 
+        {% elif message.tags == 'warning' %} bg-yellow-100 text-yellow-700 
+        {% else %} bg-pink-100 text-pink-700 {% endif %}
+        animate-fade-in">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+
+    <!-- Add Note Form -->
+<form method="POST" class="space-y-4 bg-white/70 backdrop-blur-lg p-6 rounded-2xl shadow-lg border border-rose-100 animate-fade-in">
+  {% csrf_token %}
+
+  <!-- Mood Dropdown -->
+  <div class="flex justify-between items-center">
+    <label class="font-semibold text-gray-700">Mood Today:</label>
+    <select name="mood" class="border border-rose-200 rounded-md p-2 text-gray-700 focus:ring-2 focus:ring-rose-400 focus:outline-none">
+      <option value="">-- Select your mood --</option>
+      <option value="😊 Happy">😊 Happy</option>
+      <option value="😴 Tired">😴 Tired</option>
+      <option value="🥱 Lazy">🥱 Lazy</option>
+      <option value="😢 Sad">😢 Sad</option>
+      <option value="😠 Angry">😠 Angry</option>
+      <option value="😇 Calm">😇 Calm</option>
+      <option value="🤒 Sick">🤒 Sick</option>
+      <option value="🥰 Loved">🥰 Loved</option>
+      <option value="😌 Relaxed">😌 Relaxed</option>
+      <option value="🤯 Stressed">🤯 Stressed</option>
+      <option value="🤗 Excited">🤗 Excited</option>
+    </select>
+  </div>
+
+
+      
+ <!-- Custom Multi-Select Symptoms -->
+<div class="flex flex-col text-left relative">
+  <label class="font-semibold text-gray-700 mb-1">😷 Symptoms Today:</label>
+
+  <!-- Display Box -->
+  <div id="symptomSelect" 
+       class="border border-rose-200 rounded-md p-2 bg-white cursor-pointer text-gray-700 focus:ring-2 focus:ring-rose-400 focus:outline-none">
+    <span id="selectedSymptoms">Select symptoms</span>
+  
+
+  <!-- Dropdown Options -->
+  <!-- Dropdown Options -->
+<div id="symptomOptions" 
+     class="hidden absolute bg-white border border-rose-200 rounded-xl mt-2 w-full shadow-lg z-10 max-h-48 overflow-y-auto transition-all duration-300 ease-in-out">
+  <label class="block px-3 py-2 hover:bg-pink-100 cursor-pointer">
+    <input type="checkbox" value="Cramps" class="mr-2"> 💢 Cramps
+  </label>
+  <label class="block px-3 py-2 hover:bg-pink-100 cursor-pointer">
+    <input type="checkbox" value="Headache" class="mr-2"> 🤕 Headache
+  </label>
+  <label class="block px-3 py-2 hover:bg-pink-100 cursor-pointer">
+    <input type="checkbox" value="Bloating" class="mr-2"> 🎈 Bloating
+  </label>
+  <label class="block px-3 py-2 hover:bg-pink-100 cursor-pointer">
+    <input type="checkbox" value="Back pain" class="mr-2"> 💀 Back Pain
+  </label>
+  <label class="block px-3 py-2 hover:bg-pink-100 cursor-pointer">
+    <input type="checkbox" value="Nausea" class="mr-2"> 🤢 Nausea
+  </label>
+  <label class="block px-3 py-2 hover:bg-pink-100 cursor-pointer">
+    <input type="checkbox" value="Fatigue" class="mr-2"> 🥱 Fatigue
+  </label>
+  <label class="block px-3 py-2 hover:bg-pink-100 cursor-pointer">
+    <input type="checkbox" value="Acne" class="mr-2"> 😣 Acne
+  </label>
+  <label class="block px-3 py-2 hover:bg-pink-100 cursor-pointer">
+    <input type="checkbox" value="Tender breasts" class="mr-2"> 💗 Tender Breasts
+  </label>
+  <label class="block px-3 py-2 hover:bg-pink-100 cursor-pointer">
+    <input type="checkbox" value="Other" class="mr-2"> 🩷 Other
+  </label>
+</div>
+
+  <!-- Hidden input for Django -->
+  <input type="hidden" name="symptoms" id="symptomsInput">
+</div>
+
+<script>
+  const selectBox = document.getElementById("symptomSelect");
+  const optionsBox = document.getElementById("symptomOptions");
+  const selectedText = document.getElementById("selectedSymptoms");
+  const hiddenInput = document.getElementById("symptomsInput");
+
+  selectBox.addEventListener("click", () => {
+    optionsBox.classList.toggle("hidden");
+  });
+
+  optionsBox.addEventListener("change", () => {
+    const checked = [...optionsBox.querySelectorAll("input:checked")].map(cb => cb.value);
+    selectedText.textContent = checked.length ? checked.join(", ") : "Select symptoms";
+    hiddenInput.value = checked.join(", ");
+  });
+
+  // Close dropdown when clicking outside
+  document.addEventListener("click", (e) => {
+    if (!selectBox.contains(e.target) && !optionsBox.contains(e.target)) {
+      optionsBox.classList.add("hidden");
+    }
+  });
+</script>
+
+    
+
+      <div class="mt-6">
+  <label for="note" class="block text-gray-700 font-semibold mb-6">📝 Additional Notes</label>
+  <textarea 
+  id="note"
+  name="note"
+  rows="0"
+  class="w-full border border-rose-300 rounded-[1.5rem] p-4 shadow-lg focus:ring-4 focus:ring-rose-200 focus:outline-none bg-white/70 backdrop-blur-md"
+  placeholder="Write your thoughts here..."
+></textarea>
+
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const moodSelect = document.querySelector('select[name="mood"]');
+  const noteTextarea = document.getElementById('note');
+
+  // 🎯 Match the exact emojis & text from your dropdown
+  const moodPrompts = {
+    "😊 Happy": "🌞 Keep smiling — happiness looks amazing on you!",
+    "😴 Tired": "😌 Rest is also progress — give yourself a break.",
+    "🥱 Lazy": "🌸 Slow days are fine — write about how you’re unwinding.",
+    "😢 Sad": "💗 It’s okay to feel this way. Express it freely.",
+    "😠 Angry": "🔥 Let it out — journaling helps cool the storm.",
+    "😇 Calm": "🍃 Peaceful energy — what’s keeping you grounded today?",
+    "🤒 Sick": "💊 Hope you recover soon. Write what helps you feel better.",
+    "🥰 Loved": "💞 You’re surrounded by love — capture this feeling!",
+    "😌 Relaxed": "🌿 Soft breeze and peace — what’s keeping you this calm?",
+    "🤯 Stressed": "💆 Deep breaths — let’s unpack what’s overwhelming you.",
+    "🤗 Excited": "🎉 Great things are happening! What’s got you hyped?"
+  };
+
+  // 🎨 Soft tone background for each mood
+  const moodColors = {
+    "😊 Happy": "#fffbea",
+    "😴 Tired": "#f2f2f2",
+    "🥱 Lazy": "#f5f0ff",
+    "😢 Sad": "#fde8e8",
+    "😠 Angry": "#ffe5e5",
+    "😇 Calm": "#e7f6ef",
+    "🤒 Sick": "#f9ecec",
+    "🥰 Loved": "#ffeaf4",
+    "😌 Relaxed": "#eaf7ff",
+    "🤯 Stressed": "#fff4e6",
+    "🤗 Excited": "#fff9e6"
+  };
+
+  // Add dynamic quote + color change
+  moodSelect.addEventListener('change', function() {
+    const selectedMood = moodSelect.value.trim();
+    const prompt = moodPrompts[selectedMood] || "Write your thoughts here...";
+    const color = moodColors[selectedMood] || "#ffffff";
+
+    // Add animated quote above textarea
+    let quoteBox = document.getElementById("mood-quote");
+    if (!quoteBox) {
+      quoteBox = document.createElement("p");
+      quoteBox.id = "mood-quote";
+      quoteBox.style.fontStyle = "italic";
+      quoteBox.style.fontSize = "14px";
+      quoteBox.style.color = "#555";
+      quoteBox.style.transition = "opacity 0.5s ease";
+      noteTextarea.parentNode.insertBefore(quoteBox, noteTextarea);
+    }
+
+    quoteBox.textContent = prompt;
+    quoteBox.style.opacity = "0";
+    setTimeout(() => (quoteBox.style.opacity = "1"), 100);
+
+    // Change tone smoothly
+    noteTextarea.style.backgroundColor = color;
+    noteTextarea.style.boxShadow = `0 0 12px ${color}`;
+    noteTextarea.style.transition = "all 0.4s ease";
+  });
+});
+</script>
+
+
+
+      <div class="text-center">
+        <button type="submit"
+                class="bg-rose-500 hover:bg-rose-600 text-bloating font-semibold px-6 py-2 rounded-full shadow-md transition transform hover:scale-105">
+          ✨ Save Note
+        </button>
+      </div>
+    </form>
+
+    <!-- Display Saved Notes -->
+    <h3 class="text-xl font-semibold text-rose-500 mb-3 text-center">Your Past Notes 🩷</h3>
+    <div class="space-y-3 max-h-80 overflow-y-auto">
+      {% for note in notes %}
+      <div class="p-4 bg-white/80 border border-rose-100 rounded-2xl shadow-sm hover:shadow-md transition">
+        <div class="flex justify-between text-sm text-gray-500 mb-1">
+          <span>{{ note.date }}</span>
+        </div>
+        <p class="text-gray-700"><strong>Mood:</strong> {{ note.mood }}</p>
+        <p class="text-gray-700"><strong>Symptoms:</strong> {{ note.symptoms }}</p>
+        <p class="text-gray-700"><strong>Note:</strong> {{ note.note }}</p>
+      </div>
+      {% empty %}
+        <p class="text-center text-gray-500">No notes yet! Add one above 💫</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in {
+    animation: fade-in 0.8s ease-out;
+  }
+</style>
+
+{% endblock %}
+
+<style>
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in {
+    animation: fade-in 0.8s ease-in-out;
+  }
+</style>
+

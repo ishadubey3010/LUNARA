@@ -1,0 +1,147 @@
+/* Body & Background */
+body {
+    background-color: #bf5a82; /* soft pink background */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #4a1c3a; /* dark maroon text */
+}
+
+/* Navbar */
+.navbar {
+    background-color: #ab2158; /* deep maroon navbar */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.navbar-brand {
+    font-weight: bold;
+    color: #d63384 !important; /* deep pink */
+}
+.nav-link {
+    color: #8164b7 !important; /* purple-maroon links */
+}
+.nav-link:hover {
+    color: #d63384 !important;
+}
+
+/* Hero Section (Home Page Welcome) */
+.hero {
+    text-align: center;
+    padding: 80px 20px;
+    font-size: larger;
+}
+.hero h1, .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 1000;
+    color: #6330c3; /* maroonish color */
+}
+.hero p, .hero-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #70153a; /* light pink */
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: #6f42c1; /* deep purple/maroon */
+    border: none;
+    color: #fff;
+}
+.btn-primary:hover {
+    background-color: #5936a1;
+}
+
+.btn-success {
+    background-color: #aa217a; /* pinkish-maroon */
+    border: none;
+    color: #fff;
+}
+.btn-success:hover {
+    background-color: #8c1b63;
+}
+
+/* Cards (Dashboard) */
+.card {
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    background-color: #ffe6f0; /* light pink card background */
+}
+
+/* Wrapper to push footer down */
+html, body {
+    height: 100%;
+}
+
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* full viewport height */
+}
+
+main {
+    flex: 1; /* push footer to bottom */
+}
+
+/* Footer */
+footer {
+    background-color: #ffe6f0;
+    color: #6f42c1;
+    padding: 15px 0;
+    text-align: center;
+}
+
+#note::placeholder {
+  transition: opacity 0.3s ease;
+}
+
+.mood-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px; /* Adjust the gap — try 12px, 16px, or 20px */
+  margin-bottom: 15px; /* Space below the row */
+}
+
+.mood-row label {
+  margin-right: 6px;
+  font-weight: 600;
+  color: #444;
+}
+
+.mood-row select,
+.mood-row input[type="time"],
+.mood-row input[type="text"] {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+/* Add space between symptoms and additional notes */
+.symptoms-section {
+  margin-bottom: 35px;  /* adjust as needed */
+}
+
+.additional-notes {
+  margin-top: 35px;
+}
+
+
+  #symptomSelect {
+    transition: all 0.3s ease-in-out;
+  }
+
+  #symptomSelect:hover {
+    background-color: #fff5f7; /* light rose hover */
+  }
+
+  #symptomOptions {
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  #symptomOptions.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+

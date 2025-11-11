@@ -1,0 +1,302 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-pink-100 to-rose-200 p-6">
+  <div class="relative bg-white/70 backdrop-blur-lg shadow-2xl rounded-3xl p-8 max-w-lg w-full border border-pink-200 animate-fade-in">
+    
+    <h2 class="text-center text-3xl font-extrabold text-rose-600 mb-6 tracking-wide drop-shadow-sm">
+      💗 Period Predictions 💗
+    </h2>
+    
+    {% if message %}
+      <p class="text-center text-gray-600 text-lg">{{ message }}</p>
+    {% else %}
+      <div class="space-y-5 text-gray-700">
+        
+        <div class="flex justify-between items-center border-b border-rose-100 pb-2">
+          <span class="font-semibold">Next Period Date:</span>
+          <span class="text-rose-600 font-medium">{{ next_period }}</span>
+        </div>
+
+        <div class="flex justify-between items-center border-b border-rose-100 pb-2">
+          <span class="font-semibold">Days Left:</span>
+          <span class="text-pink-500 font-semibold">{{ days_left }} days</span>
+        </div>
+
+        <div class="flex justify-between items-center border-b border-rose-100 pb-2">
+          <span class="font-semibold">Fertile Window:</span>
+          <span class="text-pink-500">{{ fertile_window_start }} → {{ fertile_window_end }}</span>
+        </div>
+
+        <div class="flex justify-between items-center mt-4">
+          <span class="font-semibold">Fertility Status:</span>
+          <span class="
+            {% if fertility_status == 'High Chance' %}
+              bg-red-100 text-red-600
+            {% elif fertility_status == 'Medium Chance' %}
+              bg-orange-100 text-orange-500
+            {% else %}
+              bg-green-100 text-green-600
+            {% endif %}
+            px-4 py-1.5 rounded-full font-bold shadow-sm animate-pulse
+          ">
+            {{ fertility_status }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Edit Period Section -->
+<div class="mt-10 text-center">
+  <h3 class="text-lg font-semibold text-rose-500 mb-3">✏️ Edit Last Logged Period</h3>
+
+  <form method="POST" class="space-y-4 inline-block text-left bg-white/60 p-4 rounded-2xl shadow-inner border border-rose-100 animate-slide-down">
+    {% csrf_token %}
+    <div class="flex justify-between items-center space-x-3">
+      <label class="font-medium text-gray-700">Start Date:</label>
+      <input type="date" name="start_date" value="{{ last_entry.start_date }}" required
+             class="border border-rose-200 rounded-md p-2 text-gray-700 focus:ring-2 focus:ring-rose-400 focus:outline-none">
+    </div>
+
+    <div class="flex justify-between items-center space-x-3">
+      <label class="font-medium text-gray-700">End Date:</label>
+      <input type="date" name="end_date" value="{{ last_entry.end_date }}" required
+             class="border border-rose-200 rounded-md p-2 text-gray-700 focus:ring-2 focus:ring-rose-400 focus:outline-none">
+    </div>
+
+    <div class="text-center mt-4">
+      <button type="submit"
+              class="bg-rose-500 hover:bg-rose-600 text-black font-semibold px-6 py-2 rounded-full shadow-md transition transform hover:scale-105">
+        💾 Save Changes
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="container mt-5 text-center">
+  <h3 class="text-primary mb-4">📊 Predictive Health Graph</h3>
+
+  <!-- Chart -->
+  <canvas id="healthPredictionChart" style="max-height: 400px;"></canvas>
+
+  <!-- 🌈 Color Legend -->
+  <div class="mt-4 d-flex justify-content-center flex-wrap gap-3">
+    <div><span style="display:inline-block;width:20px;height:20px;background:#ff6384;border-radius:4px;margin-right:8px;"></span> 🩸 Menstrual Phase</div>
+    <div><span style="display:inline-block;width:20px;height:20px;background:#9966ff;border-radius:4px;margin-right:8px;"></span> ✨ Follicular Phase</div>
+    <div><span style="display:inline-block;width:20px;height:20px;background:#ffce56;border-radius:4px;margin-right:8px;"></span> 🌸 Ovulation Phase</div>
+    <div><span style="display:inline-block;width:20px;height:20px;background:#36a2eb;border-radius:4px;margin-right:8px;"></span> 🌙 Luteal Phase</div>
+  </div>
+</div>
+
+<!-- ChartJS + Annotation Plugin -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const ctx = document.getElementById("healthPredictionChart").getContext("2d");
+
+  const cycleLength = {{ cycle_length|default:28 }};
+  const ovulationDay = {{ ovulation_day|default:14 }};
+  const nextPeriodDay = cycleLength;
+  const labels = Array.from({ length: cycleLength }, (_, i) => `Day ${i + 1}`);
+
+  // Generate synthetic but cycle-based pattern
+  const dataPoints = labels.map((_, i) => {
+    if (i < 5) return 0.3;
+    if (i < 13) return 0.3 + (i - 5) * 0.07;
+    if (i === 13 || i === 14) return 1;
+    return Math.max(0.4, 1 - (i - 14) * 0.05);
+  });
+
+  const gradient = ctx.createLinearGradient(0, 0, ctx.canvas.width, 0);
+  gradient.addColorStop(0.0, "rgba(255, 99, 132, 1)");
+  gradient.addColorStop(0.25, "rgba(153, 102, 255, 1)");
+  gradient.addColorStop(0.5, "rgba(255, 206, 86, 1)");
+  gradient.addColorStop(1, "rgba(54, 162, 235, 1)");
+
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Cycle Prediction Curve",
+        data: dataPoints,
+        borderColor: gradient,
+        fill: true,
+        backgroundColor: ctx.createLinearGradient(0, 0, 0, 400),
+        tension: 0.4,
+        pointRadius: 3,
+        pointBackgroundColor: gradient
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        title: {
+          display: true,
+          text: "🌈 Predictive Health Graph — Hormonal Energy Curve",
+          font: { size: 18, weight: "bold" }
+        },
+        tooltip: {
+          callbacks: {
+            label: function (context) {
+              const day = context.dataIndex + 1;
+              if (day <= 5) return "🩸 Menstrual Phase";
+              if (day <= 13) return "✨ Follicular Phase";
+              if (day === 14) return "🌸 Ovulation Peak";
+              return "🌙 Luteal Phase";
+            }
+          }
+        },
+        annotation: {
+          annotations: {
+            ovulationLine: {
+              type: "line",
+              xMin: ovulationDay - 1,
+              xMax: ovulationDay - 1,
+              borderColor: "orange",
+              borderWidth: 2,
+              label: {
+                display: true,
+                content: "Ovulation",
+                position: "start",
+                backgroundColor: "rgba(255, 206, 86, 0.8)",
+              }
+            },
+            nextPeriodLine: {
+              type: "line",
+              xMin: nextPeriodDay - 1,
+              xMax: nextPeriodDay - 1,
+              borderColor: "red",
+              borderWidth: 2,
+              label: {
+                display: true,
+                content: "Next Period",
+                position: "start",
+                backgroundColor: "rgba(255, 99, 132, 0.8)",
+              }
+            }
+          }
+        }
+      },
+      scales: {
+        y: { min: 0, max: 1.2, ticks: { display: false } },
+        x: { title: { display: true, text: "Cycle Days" } }
+      }
+    }
+  });
+});
+</script>
+
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in {
+    animation: fade-in 0.8s ease-out;
+  }
+  body {
+    font-family: 'Poppins', sans-serif;
+  }
+  
+  @keyframes slide-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.6s ease-in-out;
+}
+
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Get backend values passed from Django
+    const cycleLength = {{ cycle_length|default:28 }};
+    const lastPeriodStr = "{{ last_period|date:'Y-m-d' }}";
+    if (!lastPeriodStr) return; // Stop if no data available
+
+    const lastPeriod = new Date(lastPeriodStr);
+    const nextPeriod = new Date(lastPeriod);
+    nextPeriod.setDate(lastPeriod.getDate() + cycleLength);
+
+    // Calculate key dates
+    const ovulationDay = new Date(nextPeriod);
+    ovulationDay.setDate(nextPeriod.getDate() - 14);
+    const fertileStart = new Date(ovulationDay);
+    fertileStart.setDate(ovulationDay.getDate() - 5);
+
+    // Create date labels for next 28 days
+    let labels = [];
+    let healthPhases = [];
+
+    for (let i = 0; i < cycleLength; i++) {
+        const d = new Date(lastPeriod);
+        d.setDate(lastPeriod.getDate() + i);
+        const formattedDate = d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+        labels.push(formattedDate);
+
+        // Predict phase
+        if (i < 5) {
+            healthPhases.push("Period");
+        } else if (d >= fertileStart && d <= ovulationDay) {
+            healthPhases.push("Fertile Window");
+        } else if (i === 14) {
+            healthPhases.push("Ovulation");
+        } else {
+            healthPhases.push("Normal");
+        }
+    }
+
+    // Map colors for different phases
+    const phaseColors = healthPhases.map(phase => {
+        switch(phase) {
+            case "Period": return "rgba(255, 99, 132, 0.7)";
+            case "Fertile Window": return "rgba(255, 206, 86, 0.7)";
+            case "Ovulation": return "rgba(75, 192, 192, 0.7)";
+            default: return "rgba(153, 102, 255, 0.7)";
+        }
+    });
+
+    // Create the chart
+    const ctx = document.getElementById('healthPredictionChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Cycle Prediction',
+                data: healthPhases.map(() => 1), // dummy height
+                backgroundColor: phaseColors,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `Phase: ${healthPhases[context.dataIndex]}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { title: { display: true, text: "Date" } },
+                y: { display: false } // Hide y-axis
+            }
+        }
+    });
+});
+</script>
+
+
+{% endblock %}

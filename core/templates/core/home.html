@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container text-center mt-5">
+    <h1 class="display-4">Welcome to Lunara 🌙</h1>
+    <p class="lead">Track your cycle, understand your body, and stay in control.</p>
+
+    <div class="mt-4">
+        <a href="{% url 'login' %}" class="btn btn-primary mx-2">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-success mx-2">Register</a>
+    </div>
+
+    <div class="mt-5">
+        <img src="{% static 'core/images/home_icon.png' %}" class="img-fluid" style="max-width:200px;" alt="Lunara">
+    </div>
+</div>
+{% endblock %}

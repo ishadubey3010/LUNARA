@@ -1,0 +1,182 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Welcome {{ request.user.username }} 🌙</h2>
+
+   {% if notification_message %}
+<div class="p-3 mb-4 text-center fw-bold fs-4 text-white shadow" 
+     style="background: linear-gradient(90deg, #f06292, #ba68c8); border-radius: 15px;">
+    🌙 {{ notification_message }}
+</div>
+{% endif %}
+
+
+    <!-- 🌸 Dashboard Cards -->
+    <div class="row text-center">
+
+        <!-- Cycle Tracking Card -->
+        <div class="col-md-4 mb-3">
+            <div class="card p-4 shadow-sm h-100">
+                <img src="{% static 'core/images/cycle.png' %}" class="card-img-top mx-auto" style="width:80px;" alt="Cycle Tracking">
+                <div class="card-body">
+                    <h5 class="card-title">Cycle Tracking</h5>
+                    <p class="card-text">Log your period dates and keep track of your cycle.</p>
+                    <a href="{% url 'add_period' %}" class="btn btn-primary">Go</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Predictions Card -->
+        <div class="col-md-4 mb-3">
+            <div class="card p-4 shadow-sm h-100">
+                <img src="{% static 'core/images/prediction.png' %}" class="card-img-top mx-auto" style="width:80px;" alt="Predictions">
+                <div class="card-body">
+                    <h5 class="card-title">Predictions</h5>
+                    <p class="card-text">Predict your next period, fertile window, and ovulation days.</p>
+                    <a href="{% url 'prediction' %}" class="btn btn-primary">Go</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Notes Card -->
+        <div class="col-md-4 mb-3">
+            <div class="card p-4 shadow-sm h-100">
+                <img src="{% static 'core/images/notes.png' %}" class="card-img-top mx-auto" style="width:80px;" alt="Health Notes">
+                <div class="card-body">
+                    <h5 class="card-title">Health Notes</h5>
+                    <p class="card-text">Add notes about your moods, symptoms, and overall health.</p>
+                    <a href="{% url 'health_notes' %}" class="btn btn-primary">Go</a>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- /row -->
+</div> <!-- /container -->
+
+{% if health_suggestions %}
+<div class="card mt-5 shadow-sm" style="border-left: 4px solid #8e44ad;">
+  <div class="card-body">
+    <h4 class="card-title text-center text-primary">🌿 Smart Health Suggestions</h4>
+    <p class="text-center text-muted mb-3">
+      Personalized tips based on your current cycle phase and recent health notes.
+    </p>
+    <ul class="list-unstyled px-3">
+      {% for tip in health_suggestions %}
+        <li class="mb-2">• {{ tip }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+
+<!-- 🔽 Dynamic Notification Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("notificationContainer");
+    if (!container) return;
+
+    const lastPeriodStr = "{{ last_period|date:'Y-m-d' }}";
+    const cycleLength = {{ cycle_length|default:28 }};
+
+    if (!lastPeriodStr) {
+        container.innerHTML = `
+            <div style="background:#fff3cd;padding:20px;border-radius:15px;
+                        text-align:center;font-weight:bold;">
+                ⚠️ Please add your cycle details first to get predictions.
+            </div>`;
+        speakMessage("Please add your cycle details first to get predictions.");
+        return;
+    }
+
+    const lastPeriod = new Date(lastPeriodStr);
+    const today = new Date();
+    const nextPeriod = new Date(lastPeriod);
+    nextPeriod.setDate(lastPeriod.getDate() + cycleLength);
+
+    const ovulationDay = new Date(nextPeriod);
+    ovulationDay.setDate(nextPeriod.getDate() - 14);
+
+    const daysToPeriod = Math.ceil((nextPeriod - today) / (1000*60*60*24));
+    const daysToOvulation = Math.ceil((ovulationDay - today) / (1000*60*60*24));
+
+    let msg="", color="";
+    if (daysToPeriod <= 0) { msg="Your period is ongoing or about to start!"; color="#ffebee"; }
+    else if (daysToPeriod <= 7) { msg=`Your period is expected in ${daysToPeriod} days!`; color="#ffe0e0"; }
+    else if (daysToOvulation === 0) { msg="Your ovulation cycle starts today!"; color="#e0f7fa"; }
+    else if (daysToOvulation > 0 && daysToOvulation <= 5) { msg=`Your ovulation cycle will start in ${daysToOvulation} days.`; color="#e8f5e9"; }
+    else { msg="You are in your normal cycle days."; color="#f3f4f6"; }
+
+    container.innerHTML = `
+        <div style="
+            background:${color};
+            padding:20px;
+            border-radius:15px;
+            text-align:center;
+            font-weight:bold;
+            font-size:18px;
+            box-shadow:0 4px 10px rgba(0,0,0,0.1);
+            transition:all 0.3s ease;
+            animation:fadeIn 0.6s ease-in-out;
+        ">
+            ${msg}
+        </div>
+    `;
+
+    // 🗣️ Speak the notification after it appears
+    setTimeout(() => {
+        speakMessage(msg);
+    }, 500);
+
+    // Small fade-in animation
+    const style = document.createElement('style');
+    style.innerHTML = `
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+
+<!-- 🔊 Smart Voice Notification System -->
+<script>
+function speakMessage(message) {
+    if (!('speechSynthesis' in window)) {
+        console.warn("Speech synthesis not supported in this browser.");
+        return;
+    }
+
+    const speech = new SpeechSynthesisUtterance(message);
+    speech.lang = "en-IN"; // Indian English accent
+    speech.rate = 1;
+    speech.pitch = 1.1;
+
+    // Cancel any previous voice output
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(speech);
+}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Get notification message from Django context (if available)
+    const notifMessage = "{{ notification_message|default:'' }}";
+
+    if (notifMessage.trim() !== "") {
+        // Speak the Django notification message
+        speakMessage(notifMessage);
+    } else {
+        // If there's no Django notification, speak the dynamic cycle message if present
+        const dynamicMsgEl = document.querySelector("#notificationContainer div");
+        if (dynamicMsgEl) {
+            speakMessage(dynamicMsgEl.textContent);
+        }
+    }
+});
+</script>
+
+{% endblock %}
